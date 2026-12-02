@@ -1,0 +1,66 @@
+// The MoneyFlow entry of src/content/work.ts before the December 2026 revamp (commit 935c9e1).
+// Its images are still in public/images/work/moneyflow-*.jpg.
+
+  {
+    slug: "moneyflow",
+    title: "MoneyFlow",
+    client: "MoneyFlow",
+    category: "Fintech",
+    kind: "Mobile app",
+    role: "Sr. Product Designer & Researcher",
+    timeline: "2 months",
+    summary:
+      "A calmer banking app that makes everyday money tasks fast, clear and safe, rebuilt around five tabs and a single Pay & Transfer flow.",
+    cover: img("moneyflow-cover", 2400, 1705, "MoneyFlow home screen on an iPhone resting on a green sofa"),
+    hero: img("moneyflow-cover", 2400, 1705, "MoneyFlow home screen on an iPhone resting on a green sofa"),
+    hasPage: true,
+    overview: [
+      "We redesigned MoneyFlow to make everyday money tasks fast, clear and safe. The new information architecture centres on five tabs: Home, Pay, Budget, Grow and Profile, with a unified Pay & Transfer flow, plain-language copy and stronger guardrails: review, fees, arrival time and undo.",
+      "Accessibility and visual hierarchy were tightened to reduce cognitive load. Faster payments, higher onboarding and budget-setup rates, fewer errors and better CSAT are the measures of success.",
+    ],
+    challenge: {
+      intro:
+        "The old Home screen overwhelmed people with widgets and no clear order. Transfers were hidden, alerts were distracting and the interface felt dated. Balances and recent transactions were buried, and insights were static, with no guidance on what to do next.",
+      points: [
+        { body: "No clear hierarchy: people struggled to find primary actions like transfers and deposits." },
+        { body: "System alerts and promo banners cluttered the screen and pulled focus from banking tasks." },
+        { body: "Inconsistent colour, type and icons made the app look dated and less trustworthy." },
+        { body: "Balance and transactions were buried among unrelated details, causing overload." },
+        { body: "Static data with no context or guidance on what to do next." },
+      ],
+    },
+    solution: {
+      title: "A home screen that's easy to act on",
+      body: [
+        "The new Home feels calm and clear. Your balance sits front and centre, and Add, Send and Request are one tap away. Insights become helpful nudges instead of noise, and recent activity, cashflow trends and AI coach tips are organised so you understand your money at a glance.",
+      ],
+      points: [
+        "A hero section shows the total balance up front, with Add, Send and Request placed for immediate access.",
+        "Clean spacing and a structured layout create a strong hierarchy that's easy to scan.",
+        "AI insights turn complex data into straightforward, actionable guidance.",
+        "Consistent colour and modern type build trust and a cohesive feel.",
+        "Streamlined navigation and quicker feedback make everyday actions smoother.",
+      ],
+    },
+    highlight: {
+      title: "Homepage overview",
+      body: [
+        "Home gives a quick, clear snapshot of your money: the main balance at the top, with one-tap actions to add, send or request funds.",
+        "The AI Coach offers personalised tips to help you stay on track and avoid shortfalls. Recent activity shows where money is going, Cashflow Insights highlight spending patterns and upcoming income, and smart alerts give gentle, timely guidance.",
+      ],
+    },
+    gallery: [
+      img("moneyflow-screens", 2400, 1705, "Grid of MoneyFlow screens: home, accounts, AI coach and wealth", "Core screens"),
+      img("moneyflow-onboarding", 2400, 2062, "MoneyFlow onboarding flow: goals, account connection and setup", "Simplified onboarding"),
+      img("moneyflow-home-annotated", 2246, 2800, "Annotated MoneyFlow home screen explaining each module", "Homepage, annotated"),
+      img("moneyflow-ai-coach", 2400, 1705, "MoneyFlow AI Financial Coach screen on a phone among dark rocks", "AI Financial Coach"),
+      img("moneyflow-bento", 2400, 1956, "MoneyFlow UI cards: balance, accounts, insights and activity", "UI components"),
+      img("moneyflow-design-system", 2400, 1695, "MoneyFlow design system components and Figma variables", "Design system"),
+      img("moneyflow-typography", 2400, 1307, "Euclid Square typeface specimen used in MoneyFlow", "Typography"),
+    ],
+    results: [
+      { value: "28%", label: "Navigation clarity" },
+      { value: "−47%", label: "Errors" },
+      { value: "+36%", label: "Task efficiency" },
+    ],
+  },

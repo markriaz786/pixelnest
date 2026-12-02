@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Raw 3x Figma exports for the showcase tiles (large; kept locally, rebuilt from Figma if needed)
+/assets/

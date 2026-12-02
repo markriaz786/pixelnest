@@ -1,0 +1,103 @@
+/* ---- Case study showcase ---------------------------------------------------
+   Flat tiles with the real UI in them, two to a row with full-width tiles between.
+   Square corners and no shadows, like the rest of the site's imagery. The caption under
+   each tile carries the decision. */
+.showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px 24px;
+  margin-top: 56px;
+}
+
+.showcase-full,
+.showcase-half {
+  margin: 0;
+}
+
+.showcase-full {
+  grid-column: 1 / -1;
+}
+
+.showcase-caption {
+  display: grid;
+  gap: 4px;
+  max-width: 62ch;
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.showcase-caption-title {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.showcase-tile {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--ratio);
+  background: #e9e6df;
+}
+
+/* Tones that break up a run of light tiles, used on full-width tiles only: a deeper warm
+   grey, and a very light wash of MoneyFlow's copper card. */
+.showcase-tile.is-deep {
+  background: #dedad1;
+}
+
+.showcase-tile.is-brand {
+  background: #efe3d8;
+}
+
+.showcase-pause {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgb(246 244 238 / 0.85);
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.showcase-tile:hover .showcase-pause,
+.showcase-pause:focus-visible,
+.showcase-pause[aria-pressed="true"] {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .showcase-pause {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 639px) {
+  .showcase-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    margin-top: 36px;
+  }
+  .showcase-pause {
+    right: 8px;
+    bottom: 8px;
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* The scene (or its poster while it loads) fills the tile. */
+.showcase-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

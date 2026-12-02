@@ -1,5 +1,26 @@
 export type Shot = { src: string; alt: string; width: number; height: number; caption?: string };
 
+/** One tile of a showcase: the real UI in motion, a scene from rive/<project>-showcase played with GSAP. */
+export type ShowcaseTile = {
+  size: "full" | "half";
+  /** Path without extension: <media>.json (the scene) and <media>-poster.webp (its first frame). */
+  media: string;
+  /** The artboard's width over its height, e.g. "1200/750". */
+  ratio: string;
+  /** What the tile shows and does, for screen readers. */
+  alt: string;
+  /** The decision, under the tile. */
+  caption: { title: string; body: string };
+  /** Deep and brand tones go on full-width tiles only; halves stay light. */
+  tone?: "light" | "deep" | "brand";
+};
+
+/** A case study told in chapters: short statements, showcase grids and photo breaks. */
+export type Chapter =
+  | { kind: "statement"; label: string; heading: string; body: string[] }
+  | { kind: "showcase"; label: string; heading: string; lead?: string; tiles: ShowcaseTile[] }
+  | { kind: "media"; shots: Shot[] };
+
 export type CaseStudy = {
   slug: string;
   title: string;
@@ -11,6 +32,8 @@ export type CaseStudy = {
   summary: string;
   cover: Shot;
   hero?: Shot;
+  /** The hero as motion: an overview scene, shown instead of the hero image. */
+  heroMotion?: { media: string; ratio: string; alt: string; tone?: "light" | "deep" | "brand" };
   hasPage: boolean;
   overview?: string[];
   scope?: { title: string; items: string[] }[];
@@ -18,8 +41,21 @@ export type CaseStudy = {
   solution?: { title: string; body: string[]; points?: string[] };
   highlight?: { title: string; body: string[] };
   gallery?: Shot[];
+  /** When set, the page tells the study in these chapters instead of the overview blocks. */
+  chapters?: Chapter[];
+  /** A small note at the end of the chapters, e.g. that the screens use sample data. */
+  note?: string;
   results?: { value: string; label: string }[];
 };
+
+const VID = "/showcase/moneyflow";
+const v10 = (name: string, width: number, height: number, alt: string, caption?: string): Shot => ({
+  src: `/images/work/moneyflow-v10-${name}.jpg`,
+  width,
+  height,
+  alt,
+  caption,
+});
 
 const img = (name: string, width: number, height: number, alt: string, caption?: string): Shot => ({
   src: `/images/work/${name}.jpg`,
@@ -39,54 +75,183 @@ export const caseStudies: CaseStudy[] = [
     role: "Sr. Product Designer & Researcher",
     timeline: "2 months",
     summary:
-      "A calmer banking app that makes everyday money tasks fast, clear and safe, rebuilt around five tabs and a single Pay & Transfer flow.",
-    cover: img("moneyflow-cover", 2400, 1705, "MoneyFlow home screen on an iPhone resting on a green sofa"),
-    hero: img("moneyflow-cover", 2400, 1705, "MoneyFlow home screen on an iPhone resting on a green sofa"),
+      "A banking app rebuilt around the question people open it for: can I spend this?",
+    cover: v10("cover", 2131, 1087, "MoneyFlow open on a folding phone: card and coach on the left, Safe to Spend and bills on the right"),
+    hero: v10("hero", 1448, 1086, "A hand holding an iPhone with the MoneyFlow home screen"),
+    heroMotion: {
+      media: `${VID}/cover`,
+      ratio: "1200/900",
+      alt: "MoneyFlow in use: from Home a hand opens Safe to Spend, the gauge fills to $840, the forecast fixes a low point by moving a transfer, then $50 is reviewed and sent to Jason and the app returns to Home",
+      tone: "brand",
+    },
     hasPage: true,
-    overview: [
-      "We redesigned MoneyFlow to make everyday money tasks fast, clear and safe. The new information architecture centres on five tabs: Home, Pay, Budget, Grow and Profile, with a unified Pay & Transfer flow, plain-language copy and stronger guardrails: review, fees, arrival time and undo.",
-      "Accessibility and visual hierarchy were tightened to reduce cognitive load. Faster payments, higher onboarding and budget-setup rates, fewer errors and better CSAT are the measures of success.",
+    chapters: [
+      {
+        kind: "statement",
+        label: "The problem",
+        heading: "A balance isn't an answer.",
+        body: [
+          "The old home showed a balance, a stack of widgets and a few promos. People still had to do the sums themselves: what's left after rent, the gym and the trip fund. Transfers were hard to find, and alerts never said what to do next.",
+          "So we rebuilt MoneyFlow around one figure that answers the question, and made every number in the app explain itself.",
+        ],
+      },
+      {
+        kind: "showcase",
+        label: "At a glance",
+        heading: "Home, in the order that matters",
+        lead: "The card and balance first, then what's safe to spend, then what's due this week.",
+        tiles: [
+          {
+            size: "full",
+            media: `${VID}/home`,
+            ratio: "1200/750",
+            alt: "The MoneyFlow home screen scrolling, with its Safe to Spend, Per day, Today's briefing and bills cards lighting up beside it in turn",
+            caption: {
+              title: "One figure above the fold",
+              body: "Safe to Spend sits right under the balance, with a per-day amount and today's briefing beside it. Bills due this week come next, so nothing lands as a surprise.",
+            },
+            tone: "deep",
+          },
+        ],
+      },
+      {
+        kind: "showcase",
+        label: "Safe to Spend",
+        heading: "Can I spend this?",
+        lead: "The balance, minus bills, savings and a cushion, worked out to the next payday.",
+        tiles: [
+          {
+            size: "half",
+            media: `${VID}/safe`,
+            ratio: "600/600",
+            alt: "The Safe to Spend gauge sweeping up as the figure counts to $840.00",
+            caption: {
+              title: "Spend to payday",
+              body: "One gauge shows how much of the balance is really free, and for how long: $840 until Friday, or $93 a day.",
+            },
+          },
+          {
+            size: "half",
+            media: `${VID}/cushion`,
+            ratio: "600/600",
+            alt: "A hand dragging the cushion slider from $200 to $350 while the Safe to Spend line updates, then pressing Save",
+            caption: {
+              title: "A cushion you choose",
+              body: "Drag the cushion and Safe to Spend updates before you save, so the trade-off is right there.",
+            },
+          },
+        ],
+      },
+      {
+        kind: "showcase",
+        label: "Forecast",
+        heading: "See the low point before you hit it",
+        lead: "Thirty days of bills and paydays drawn as one line, with a way out when it dips.",
+        tiles: [
+          {
+            size: "full",
+            media: `${VID}/forecast`,
+            ratio: "1200/750",
+            alt: "The cash flow forecast dips to $83. A hand taps Review, a sheet shows what moving a transfer changes, Move transfer is pressed, and the chart beside the phone sweeps to a new line with a low of $233",
+            caption: {
+              title: "Fix it from the warning",
+              body: "The forecast spots a low of $83 and suggests moving one transfer. The sheet shows exactly what changes before anything moves, the low becomes $233, and there's an undo.",
+            },
+            tone: "brand",
+          },
+        ],
+      },
+      {
+        kind: "media",
+        shots: [
+          v10("hero", 1448, 1086, "A hand holding an iPhone with the MoneyFlow home screen"),
+          v10("hands", 1452, 1083, "Two hands holding a folding phone sideways with MoneyFlow's home across both panes", "The same home on a folding phone: card and coach on one side, Safe to Spend and bills on the other."),
+        ],
+      },
+      {
+        kind: "showcase",
+        label: "Coach",
+        heading: "A coach that shows its working",
+        lead: "Answers come from your own numbers, with the sources a tap away. You decide what happens next.",
+        tiles: [
+          {
+            size: "half",
+            media: `${VID}/coach`,
+            ratio: "600/600",
+            alt: "The coach's By category card, with October and November bars filling row by row",
+            caption: {
+              title: "The why, not just the what",
+              body: "Asked about a big month, Coach compares each category with last month, so the one large order and the dinners stand out.",
+            },
+          },
+          {
+            size: "half",
+            media: `${VID}/reject`,
+            ratio: "600/600",
+            alt: "A hand taps Not now under a coach suggestion, picks Too risky in the sheet that rises, and rejects the recommendation",
+            caption: {
+              title: "Always your call",
+              body: "Every suggestion can be reviewed, rejected or left for later. Saying no takes a tap, and the reason helps Coach suggest better.",
+            },
+          },
+        ],
+      },
+      {
+        kind: "showcase",
+        label: "Pay & Transfer",
+        heading: "One flow to send money",
+        lead: "Pick a person, set the amount, check it, send.",
+        tiles: [
+          {
+            size: "full",
+            media: `${VID}/pay`,
+            ratio: "1200/750",
+            alt: "Three phones: Jason is picked, $50 is reviewed in a sheet showing the fee and arrival time, Send is pressed, and the confirmation's check pops in",
+            caption: {
+              title: "A review before it goes",
+              body: "The review sheet shows the account, when it arrives, the fee and what Safe to Spend becomes. Then a plain confirmation with a reference.",
+            },
+            tone: "deep",
+          },
+        ],
+      },
+      {
+        kind: "showcase",
+        label: "Grow",
+        heading: "Goals you can steer",
+        lead: "Change one number and see what it does to the date.",
+        tiles: [
+          {
+            size: "half",
+            media: `${VID}/goal`,
+            ratio: "600/600",
+            alt: "A hand drags a goal's monthly amount from $150 to $245 and the plan updates to reach the target in October 2027",
+            caption: {
+              title: "Try an amount",
+              body: "Drag the monthly amount and the plan shows when you'd get there. $245 a month brings the Japan trip back on target.",
+            },
+          },
+          {
+            size: "half",
+            media: `${VID}/health`,
+            ratio: "600/600",
+            alt: "The health check, with its habit bars filling one after another",
+            caption: {
+              title: "Five habits, plainly scored",
+              body: "Savings, spending, cash flow and debt, each with a line on why. It's not a credit score and it isn't shared with lenders.",
+            },
+          },
+        ],
+      },
+      {
+        kind: "media",
+        shots: [
+          v10("fold", 1447, 1087, "MoneyFlow's home on a folding phone, half closed, standing on a glass shelf"),
+          v10("fold-open", 1447, 1087, "MoneyFlow open flat on a folding phone, with the tab bar down the side", "Built for folding phones too: the home splits into two panes and the tab bar moves to the side."),
+        ],
+      },
     ],
-    challenge: {
-      intro:
-        "The old Home screen overwhelmed people with widgets and no clear order. Transfers were hidden, alerts were distracting and the interface felt dated. Balances and recent transactions were buried, and insights were static, with no guidance on what to do next.",
-      points: [
-        { body: "No clear hierarchy: people struggled to find primary actions like transfers and deposits." },
-        { body: "System alerts and promo banners cluttered the screen and pulled focus from banking tasks." },
-        { body: "Inconsistent colour, type and icons made the app look dated and less trustworthy." },
-        { body: "Balance and transactions were buried among unrelated details, causing overload." },
-        { body: "Static data with no context or guidance on what to do next." },
-      ],
-    },
-    solution: {
-      title: "A home screen that's easy to act on",
-      body: [
-        "The new Home feels calm and clear. Your balance sits front and centre, and Add, Send and Request are one tap away. Insights become helpful nudges instead of noise, and recent activity, cashflow trends and AI coach tips are organised so you understand your money at a glance.",
-      ],
-      points: [
-        "A hero section shows the total balance up front, with Add, Send and Request placed for immediate access.",
-        "Clean spacing and a structured layout create a strong hierarchy that's easy to scan.",
-        "AI insights turn complex data into straightforward, actionable guidance.",
-        "Consistent colour and modern type build trust and a cohesive feel.",
-        "Streamlined navigation and quicker feedback make everyday actions smoother.",
-      ],
-    },
-    highlight: {
-      title: "Homepage overview",
-      body: [
-        "Home gives a quick, clear snapshot of your money: the main balance at the top, with one-tap actions to add, send or request funds.",
-        "The AI Coach offers personalised tips to help you stay on track and avoid shortfalls. Recent activity shows where money is going, Cashflow Insights highlight spending patterns and upcoming income, and smart alerts give gentle, timely guidance.",
-      ],
-    },
-    gallery: [
-      img("moneyflow-screens", 2400, 1705, "Grid of MoneyFlow screens: home, accounts, AI coach and wealth", "Core screens"),
-      img("moneyflow-onboarding", 2400, 2062, "MoneyFlow onboarding flow: goals, account connection and setup", "Simplified onboarding"),
-      img("moneyflow-home-annotated", 2246, 2800, "Annotated MoneyFlow home screen explaining each module", "Homepage, annotated"),
-      img("moneyflow-ai-coach", 2400, 1705, "MoneyFlow AI Financial Coach screen on a phone among dark rocks", "AI Financial Coach"),
-      img("moneyflow-bento", 2400, 1956, "MoneyFlow UI cards: balance, accounts, insights and activity", "UI components"),
-      img("moneyflow-design-system", 2400, 1695, "MoneyFlow design system components and Figma variables", "Design system"),
-      img("moneyflow-typography", 2400, 1307, "Euclid Square typeface specimen used in MoneyFlow", "Typography"),
-    ],
+    note: "Names and figures in the screens are sample data.",
     results: [
       { value: "28%", label: "Navigation clarity" },
       { value: "−47%", label: "Errors" },

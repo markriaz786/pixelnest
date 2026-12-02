@@ -7,8 +7,9 @@ import { CtaCard } from "@/components/cta-card";
 import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { ScrubText } from "@/components/motion/scrub-text";
 import { Reveal } from "@/components/reveal";
+import { SceneTile } from "@/components/showcase/scene-tile";
 import { WorkCard } from "@/components/work-card";
-import { caseStudies, getCaseStudy, type Shot } from "@/content/work";
+import { caseStudies, getCaseStudy, type Chapter, type Shot } from "@/content/work";
 
 export function generateStaticParams() {
   return caseStudies.filter((c) => c.hasPage).map((c) => ({ slug: c.slug }));
@@ -60,6 +61,56 @@ function Block({ label, children }: { label: string; children: React.ReactNode }
 
 const lead = "text-[22px] font-light leading-[1.3] sm:text-[24px]";
 
+// A study told in chapters: short statements, grids of animated UI tiles with the decision
+// under each, and photo breaks.
+function ChapterView({ c }: { c: Chapter }) {
+  if (c.kind === "statement") {
+    return (
+      <Block label={c.label}>
+        <h2 className="display text-[44px] leading-[1.1] sm:text-[64px]">{c.heading}</h2>
+        <div className="mt-8 space-y-6">
+          {c.body.map((p) => (
+            <ScrubText key={p} text={p} className={lead} />
+          ))}
+        </div>
+      </Block>
+    );
+  }
+  if (c.kind === "media") {
+    return (
+      <div className={`site-wrap grid gap-6 py-[40px] ${c.shots.length > 1 ? "md:grid-cols-2" : ""}`}>
+        {c.shots.map((s) => (
+          <Figure key={s.src} shot={s} />
+        ))}
+      </div>
+    );
+  }
+  return (
+    <section className="site-wrap py-[80px] sm:py-[100px]">
+      <Reveal className="grid gap-8 lg:grid-cols-[300px_1fr] lg:gap-[120px] xl:grid-cols-[336px_1fr] xl:gap-[170px]">
+        <p className="label pt-2">{c.label}</p>
+        <div>
+          <h2 className="display text-[44px] leading-[1.1] sm:text-[64px]">{c.heading}</h2>
+          {c.lead && <p className={`mt-6 max-w-[640px] ${lead}`}>{c.lead}</p>}
+        </div>
+      </Reveal>
+      <div className="showcase-grid">
+        {c.tiles.map((t) => (
+          <Reveal as="div" key={t.media} className={t.size === "full" ? "showcase-full" : "showcase-half"}>
+            <figure className="m-0">
+              <SceneTile media={t.media} ratio={t.ratio} alt={t.alt} tone={t.tone} />
+              <figcaption className="showcase-caption">
+                <span className="showcase-caption-title">{t.caption.title}</span>
+                <span>{t.caption.body}</span>
+              </figcaption>
+            </figure>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 // The page reads its slug inside <Suspense>, so client navigations to it stay
 // instant (Cache Components). Both case studies are still prerendered.
 export default function CaseStudyPage({ params }: PageProps<"/case-studies/[slug]">) {
@@ -110,97 +161,115 @@ async function CaseStudy({ params }: { params: PageProps<"/case-studies/[slug]">
       </header>
 
       <div className="site-wrap">
-        <Figure shot={hero} preload />
+        {study.heroMotion ? (
+          <Reveal as="div">
+            <SceneTile {...study.heroMotion} start={0.25} />
+          </Reveal>
+        ) : (
+          <Figure shot={hero} preload />
+        )}
       </div>
 
-      {study.overview && (
-        <Block label="Overview">
-          <div className="space-y-6">
-            {study.overview.map((p) => (
-              <ScrubText key={p} text={p} className={lead} />
-            ))}
-          </div>
-        </Block>
-      )}
+      {study.chapters ? (
+        <>
+          {study.chapters.map((c, i) => (
+            <ChapterView key={i} c={c} />
+          ))}
+          {study.note && <p className="site-wrap pb-[100px] pt-6 text-[14px] text-muted">{study.note}</p>}
+        </>
+      ) : (
+        <>
+        {study.overview && (
+          <Block label="Overview">
+            <div className="space-y-6">
+              {study.overview.map((p) => (
+                <ScrubText key={p} text={p} className={lead} />
+              ))}
+            </div>
+          </Block>
+        )}
 
-      {study.scope && (
-        <Block label="Work scope">
-          <ol className="grid gap-x-16 gap-y-12 sm:grid-cols-2">
-            {study.scope.map((s) => (
-              <li key={s.title} className="border-t border-line pt-4">
-                <h3 className="text-[22px] font-light leading-[1.2] sm:text-[24px]">{s.title}</h3>
-                <ul className="mt-4 space-y-2.5 text-[15px] font-light leading-[1.6]">
-                  {s.items.map((it) => (
-                    <li key={it}>{it}</li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ol>
-        </Block>
-      )}
-
-      {study.challenge && (
-        <Block label="Challenge">
-          {study.challenge.intro && <p className={lead}>{study.challenge.intro}</p>}
-          <ol className="mt-10 border-t border-line">
-            {study.challenge.points.map((p) => (
-              <li key={p.body} className="grid gap-2 border-b border-line py-6 sm:grid-cols-[200px_1fr] sm:gap-8">
-                {p.title ? (
-                  <h3 className="text-[18px] font-medium">{p.title}</h3>
-                ) : (
-                  <span className="hidden sm:block" />
-                )}
-                <p className="text-[15px] font-light leading-[1.6]">{p.body}</p>
-              </li>
-            ))}
-          </ol>
-          {study.challenge.outro && <p className={`mt-10 ${lead}`}>{study.challenge.outro}</p>}
-        </Block>
-      )}
-
-      {gallery[0] && (
-        <div className="site-wrap">
-          <Figure shot={gallery[0]} />
-        </div>
-      )}
-
-      {study.solution && (
-        <Block label="Solution">
-          <h3 className="display text-[44px] leading-[1.1] sm:text-[64px]">{study.solution.title}</h3>
-          <div className={`mt-8 space-y-6 ${lead}`}>
-            {study.solution.body.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-          </div>
-          {study.solution.points && (
-            <ul className="mt-12 grid gap-x-16 gap-y-8 sm:grid-cols-2">
-              {study.solution.points.map((p) => (
-                <li key={p} className="border-t border-line pt-4 text-[15px] font-light leading-[1.6]">
-                  {p}
+        {study.scope && (
+          <Block label="Work scope">
+            <ol className="grid gap-x-16 gap-y-12 sm:grid-cols-2">
+              {study.scope.map((s) => (
+                <li key={s.title} className="border-t border-line pt-4">
+                  <h3 className="text-[22px] font-light leading-[1.2] sm:text-[24px]">{s.title}</h3>
+                  <ul className="mt-4 space-y-2.5 text-[15px] font-light leading-[1.6]">
+                    {s.items.map((it) => (
+                      <li key={it}>{it}</li>
+                    ))}
+                  </ul>
                 </li>
               ))}
-            </ul>
-          )}
-        </Block>
-      )}
+            </ol>
+          </Block>
+        )}
 
-      {study.highlight && (
-        <Block label={study.highlight.title}>
-          <div className={`space-y-6 ${lead}`}>
-            {study.highlight.body.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
+        {study.challenge && (
+          <Block label="Challenge">
+            {study.challenge.intro && <p className={lead}>{study.challenge.intro}</p>}
+            <ol className="mt-10 border-t border-line">
+              {study.challenge.points.map((p) => (
+                <li key={p.body} className="grid gap-2 border-b border-line py-6 sm:grid-cols-[200px_1fr] sm:gap-8">
+                  {p.title ? (
+                    <h3 className="text-[18px] font-medium">{p.title}</h3>
+                  ) : (
+                    <span className="hidden sm:block" />
+                  )}
+                  <p className="text-[15px] font-light leading-[1.6]">{p.body}</p>
+                </li>
+              ))}
+            </ol>
+            {study.challenge.outro && <p className={`mt-10 ${lead}`}>{study.challenge.outro}</p>}
+          </Block>
+        )}
+
+        {gallery[0] && (
+          <div className="site-wrap">
+            <Figure shot={gallery[0]} />
           </div>
-        </Block>
-      )}
+        )}
 
-      {gallery.length > 1 && (
-        <section className="site-wrap space-y-16 pb-[100px]" aria-label="Project gallery">
-          {gallery.slice(1).map((g) => (
-            <Figure key={g.src} shot={g} />
-          ))}
-        </section>
+        {study.solution && (
+          <Block label="Solution">
+            <h3 className="display text-[44px] leading-[1.1] sm:text-[64px]">{study.solution.title}</h3>
+            <div className={`mt-8 space-y-6 ${lead}`}>
+              {study.solution.body.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+            {study.solution.points && (
+              <ul className="mt-12 grid gap-x-16 gap-y-8 sm:grid-cols-2">
+                {study.solution.points.map((p) => (
+                  <li key={p} className="border-t border-line pt-4 text-[15px] font-light leading-[1.6]">
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Block>
+        )}
+
+        {study.highlight && (
+          <Block label={study.highlight.title}>
+            <div className={`space-y-6 ${lead}`}>
+              {study.highlight.body.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          </Block>
+        )}
+
+        {gallery.length > 1 && (
+          <section className="site-wrap space-y-16 pb-[100px]" aria-label="Project gallery">
+            {gallery.slice(1).map((g) => (
+              <Figure key={g.src} shot={g} />
+            ))}
+          </section>
+        )}
+
+        </>
       )}
 
       {study.results && (
